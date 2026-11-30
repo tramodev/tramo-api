@@ -24,6 +24,8 @@ public final class LexicalContent {
             "heading", "quote", "list", "listitem", "code", "code-highlight", "link", "autolink",
             "image", "equation", "music", "graph", "embed", "table", "tablerow", "tablecell", "horizontalrule");
     private static final Set<String> EMBED_FIELDS = Set.of("type", "version", "format", "provider", "id");
+    private static final Set<String> GRAPH_FIELDS = Set.of("type", "version", "equation");
+    private static final Set<String> INLINE_PARENTS = Set.of("paragraph", "heading", "quote", "code", "link", "autolink");
     private static final Set<String> SCHEMES = Set.of("http", "https", "mailto", "sms", "tel");
     private static final Pattern FONT_SIZE = Pattern.compile("[0-9]+(?:\\.[0-9]+)?px");
     private static final Pattern COLOR = Pattern.compile("(?:rgb\\((?:25[0-5]|2[0-4]\\d|1?\\d?\\d), (?:25[0-5]|2[0-4]\\d|1?\\d?\\d), (?:25[0-5]|2[0-4]\\d|1?\\d?\\d)\\)|var\\(--ed-(?:red|orange|green|blue|purple|gray)\\))");
@@ -140,6 +142,8 @@ public final class LexicalContent {
             if (!("youtube".equals(provider) && id.matches("[A-Za-z0-9_-]{11}")
                     || "tweet".equals(provider) && id.matches("[1-9][0-9]{0,19}"))) throw invalid();
         }
+        if ("graph".equals(type) && (node.has("version") && !(node.path("version").isInt() && node.path("version").asInt() == 1)
+                || node.properties().stream().anyMatch(entry -> !GRAPH_FIELDS.contains(entry.getKey())))) throw invalid();
         String key = legacySourceKey(node);
         if (key != null) {
             if (mode == Mode.PRESERVE_LEGACY) sources.merge(key, 1, Integer::sum);
@@ -151,7 +155,10 @@ public final class LexicalContent {
         }
         if (node.has("children")) {
             if (!node.path("children").isArray()) throw invalid();
-            for (JsonNode child : node.path("children")) validateNode(child, depth + 1, mode, sources);
+            for (JsonNode child : node.path("children")) {
+                if (INLINE_PARENTS.contains(type) && "graph".equals(child.path("type").asText(""))) throw invalid();
+                validateNode(child, depth + 1, mode, sources);
+            }
         }
     }
 

@@ -40,6 +40,23 @@ class LexicalContentTest {
     }
 
     @Test
+    void graphNodesAreExactBlocks() {
+        assertThatCode(() -> ContentLimits.assertEditorNote(state("{\"type\":\"graph\",\"version\":1,\"equation\":\"x^2\"}")))
+                .doesNotThrowAnyException();
+        assertThatCode(() -> ContentLimits.assertEditorNote(state("{\"type\":\"table\",\"children\":[{\"type\":\"tablerow\",\"children\":[{\"type\":\"tablecell\",\"children\":[{\"type\":\"graph\",\"version\":1,\"equation\":\"x\"}]}]}]}")))
+                .doesNotThrowAnyException();
+        for (String node : new String[]{
+                "{\"type\":\"graph\",\"version\":1,\"equation\":\"x\",\"html\":\"<img src=x onerror=alert(1)>\"}",
+                "{\"type\":\"graph\",\"version\":1,\"equation\":\"x\",\"children\":[]}",
+                "{\"type\":\"graph\",\"version\":999,\"equation\":\"x\"}",
+                "{\"type\":\"paragraph\",\"children\":[{\"type\":\"graph\",\"version\":1,\"equation\":\"x\"}]}",
+                "{\"type\":\"heading\",\"tag\":\"h2\",\"children\":[{\"type\":\"graph\",\"version\":1,\"equation\":\"x\"}]}"}) {
+            assertThatThrownBy(() -> ContentLimits.assertEditorNote(state(node))).isInstanceOf(RequestValidationException.class);
+            assertThatThrownBy(() -> ContentLimits.assertPreservedEditorNote(state(node))).isInstanceOf(RequestValidationException.class);
+        }
+    }
+
+    @Test
     void acceptsInvalidSyntaxAsSourceText() {
         assertThatCode(() -> ContentLimits.assertEditorNote(state("{\"type\":\"equation\",\"equation\":\"{\"}")))
                 .doesNotThrowAnyException();
