@@ -91,7 +91,7 @@ public class ProjectExportMarkdown {
             warnings.add("Note " + itemId + ": " + (math ? type + " shown as LaTeX source" : "music shown as ABC notation without sheet rendering or audio") + ".");
             String text = source.isString() ? source.asText() : source.toString();
             if (!math) return fence("abc", text);
-            return n.path("inline").asBoolean(false) ? "$" + text + "$" : "$$\n" + text + "\n$$";
+            return n.path("inline").asBoolean(false) ? "$" + code(text) + "$" : fence("math", text);
         }
         if ("text".equals(type) || "code-highlight".equals(type) || "tab".equals(type)) return text("tab".equals(type) ? "\t" : n.path("text").asText(""), n.path("format").asInt(0));
         if ("linebreak".equals(type)) return "<br>";

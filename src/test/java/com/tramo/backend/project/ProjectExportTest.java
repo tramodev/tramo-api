@@ -316,7 +316,10 @@ class ProjectExportTest extends AbstractIntegrationTest {
                 Map.of("type", "paragraph", "children", List.of(
                         Map.of("type", "link", "url", "#", "rel", "tramo-idea:" + f.loose, "children", List.of(Map.of("type", "text", "text", "Internal"))),
                         Map.of("type", "link", "url", "https://example.com", "children", List.of(Map.of("type", "text", "text", "External"))),
-                        Map.of("type", "equation", "equation", "x^2+1", "inline", true))),
+                        Map.of("type", "equation", "equation", "x^2+1", "inline", true),
+                        Map.of("type", "equation", "equation", "a<img src=x onerror=alert(1)>", "inline", true))),
+                Map.of("type", "equation", "equation", "<script>alert(1)</script>"),
+                Map.of("type", "graph", "equation", "<img src=x onerror=alert(2)>"),
                 Map.of("type", "table", "children", List.of(Map.of("type", "tablerow", "children", List.of(Map.of("type", "tablecell", "children", List.of(Map.of("type", "text", "text", "Cell"))))))),
                 Map.of("type", "paragraph", "children", List.of(Map.of("type", "image", "imageId", id.toString(), "altText", "Offline picture", "caption", "Caption")))))));
         jdbcTemplate.update("UPDATE item_content SET content = ? WHERE id = (SELECT content_id FROM item WHERE id = ?)", content, f.shared);
@@ -325,7 +328,9 @@ class ProjectExportTest extends AbstractIntegrationTest {
         var archive = unzip(download(f, "md", "application/zip", "script alert('title') script (Markdown).zip"));
         assertThat(archive).containsKeys("project.json", "assets/" + id + ".png");
         assertThat(new String(archive.get("index.md"), StandardCharsets.UTF_8)).contains("# \\<script\\>alert('title')\\</script\\>", "## Heading", "**Bold \\*star\\***",
-                "3. [x] Checked", "[Internal](#note-" + f.loose + ")", "[External](https://example.com)", "$x^2+1$", "| Cell |", "![Offline picture](assets/" + id + ".png)<br>*Caption*");
+                "3. [x] Checked", "[Internal](#note-" + f.loose + ")", "[External](https://example.com)", "$`x^2+1`$", "| Cell |", "![Offline picture](assets/" + id + ".png)<br>*Caption*",
+                "$`a<img src=x onerror=alert(1)>`$", "```math\n<script>alert(1)</script>\n```", "```math\n<img src=x onerror=alert(2)>\n```");
+        assertThat(new String(archive.get("index.md"), StandardCharsets.UTF_8)).doesNotContain("$$\n");
 
         byte[] pdf = download(f, "pdf", "application/pdf", "script alert('title') script.pdf");
         try (var document = org.apache.pdfbox.Loader.loadPDF(pdf)) {
