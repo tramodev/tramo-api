@@ -24,8 +24,8 @@ class LexicalContentTest {
 
     @Test
     void boundsMusicLengthAndRequiresStringSources() {
-        for (String type : new String[]{"equation", "music"}) {
-            String field = "equation".equals(type) ? "equation" : "abc";
+        for (String type : new String[]{"equation", "music", "graph"}) {
+            String field = "music".equals(type) ? "abc" : "equation";
             assertThatCode(() -> ContentLimits.assertEditorNote(state("{\"type\":\"" + type + "\",\"" + field + "\":\"" + "x".repeat(10000) + "\"}")))
                     .doesNotThrowAnyException();
             assertThatThrownBy(() -> ContentLimits.assertEditorNote(state("{\"type\":\"" + type + "\",\"" + field + "\":\"" + "x".repeat(10001) + "\"}")))
@@ -36,6 +36,23 @@ class LexicalContentTest {
             }
             assertThatThrownBy(() -> ContentLimits.assertEditorNote(state("{\"type\":\"" + type + "\"}")))
                     .isInstanceOf(RequestValidationException.class);
+        }
+    }
+
+    @Test
+    void graphNodesAreExactBlocks() {
+        assertThatCode(() -> ContentLimits.assertEditorNote(state("{\"type\":\"graph\",\"version\":1,\"equation\":\"x^2\"}")))
+                .doesNotThrowAnyException();
+        assertThatCode(() -> ContentLimits.assertEditorNote(state("{\"type\":\"table\",\"children\":[{\"type\":\"tablerow\",\"children\":[{\"type\":\"tablecell\",\"children\":[{\"type\":\"graph\",\"version\":1,\"equation\":\"x\"}]}]}]}")))
+                .doesNotThrowAnyException();
+        for (String node : new String[]{
+                "{\"type\":\"graph\",\"version\":1,\"equation\":\"x\",\"html\":\"<img src=x onerror=alert(1)>\"}",
+                "{\"type\":\"graph\",\"version\":1,\"equation\":\"x\",\"children\":[]}",
+                "{\"type\":\"graph\",\"version\":999,\"equation\":\"x\"}",
+                "{\"type\":\"paragraph\",\"children\":[{\"type\":\"graph\",\"version\":1,\"equation\":\"x\"}]}",
+                "{\"type\":\"heading\",\"tag\":\"h2\",\"children\":[{\"type\":\"graph\",\"version\":1,\"equation\":\"x\"}]}"}) {
+            assertThatThrownBy(() -> ContentLimits.assertEditorNote(state(node))).isInstanceOf(RequestValidationException.class);
+            assertThatThrownBy(() -> ContentLimits.assertPreservedEditorNote(state(node))).isInstanceOf(RequestValidationException.class);
         }
     }
 
@@ -113,8 +130,8 @@ class LexicalContentTest {
 
     @Test
     void updatePreservesOnlyExistingLegacySourcesAndTheirMultiplicity() {
-        for (String type : new String[]{"equation", "music"}) {
-            String field = "equation".equals(type) ? "equation" : "abc";
+        for (String type : new String[]{"equation", "music", "graph"}) {
+            String field = "music".equals(type) ? "abc" : "equation";
             for (String source : new String[]{"42", "null", "true", "{}", "[]", "\"" + "x".repeat(10001) + "\""}) {
                 String legacy = "{\"type\":\"" + type + "\",\"" + field + "\":" + source + "}";
                 String previous = state(legacy);
