@@ -5,7 +5,7 @@ import com.tramo.backend.project.entity.ProjectVisibility;
 import com.tramo.backend.trail.dto.TrailItemContentDTO;
 import java.util.List;
 
-public record EditorBootstrapDTO(String id, String title, String description, String graphColors,
+public record EditorBootstrapDTO(String id, String title, String description, String graphColors, String noteTheme,
         ProjectVisibility visibility, List<String> tags, List<EditorTrailDTO> trails, List<EditorItemDTO> items,
         Long selectedItemId, Long selectedTrailId, List<TrailItemContentDTO> contents,
         String username, String imageUrl, long restoreEpoch, long structureVersion, boolean historyUnavailable, ProjectRole role) {

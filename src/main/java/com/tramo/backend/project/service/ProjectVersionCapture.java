@@ -185,7 +185,7 @@ public class ProjectVersionCapture {
                 i.getId(), i.getTitle(), i.getType(), i.getTitleAlign(),
                 i.getContent() == null ? null : i.getContent().getContent(), Boolean.TRUE.equals(i.getUnfiled()))).toList();
         var tags = jdbc.queryForList("SELECT t.name FROM project_tag pt JOIN tag t ON t.id = pt.tag_id WHERE pt.project_id = ? ORDER BY t.name", String.class, project.getId());
-        return new ProjectVersionData(1, project.getTitle(), project.getDescription(), project.getGraphColors(),
+        return new ProjectVersionData(1, project.getTitle(), project.getDescription(), project.getGraphColors(), project.getNoteTheme(),
                 project.getThumbnailType(), project.getThumbnailImageUrl(),
                 project.getThumbnailTrail() == null ? null : project.getThumbnailTrail().getId(), tags, itemData, trailData);
     }

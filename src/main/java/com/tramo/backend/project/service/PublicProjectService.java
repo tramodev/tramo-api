@@ -133,6 +133,7 @@ public class PublicProjectService {
                 projectIdCodec.encode(id),
                 data.title(),
                 data.description(),
+                data.noteTheme(),
                 project.getOwner().getUsername(),
                 displayDate,
                 thumbnailResolver.resolvePublished(data).imageUrl(),

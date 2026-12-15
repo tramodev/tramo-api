@@ -62,6 +62,7 @@ public class ProjectResponseMapper {
                 project.getTitle(),
                 project.getDescription(),
                 project.getGraphColors(),
+                project.getNoteTheme(),
                 project.getVisibility(),
                 thumbnail.imageUrl(),
                 thumbnail.graph(),

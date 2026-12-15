@@ -20,4 +20,6 @@ public class ProjectRequestDTO {
     private List<String> tags;
     @Size(max = 65536)
     private String graphColors;
+    @Size(max = 2048)
+    private String noteTheme;
 }
