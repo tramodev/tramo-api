@@ -19,7 +19,7 @@ class SnapshotLimitsTest {
     @Test
     void serializationAndReadsEnforceExactUtf8ByteBoundary() {
         ProjectSnapshotData data = new ProjectSnapshotData(6, 1L, "é\n\"", "Description", "published",
-                null, null, List.of(), List.of(), "NONE", null);
+                null, null, List.of(), List.of(), "NONE");
         String json = limits(4096).write(data);
         int bytes = json.getBytes(StandardCharsets.UTF_8).length;
         assertThat(limits(bytes).write(data)).isEqualTo(json);

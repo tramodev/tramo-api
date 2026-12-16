@@ -16,8 +16,7 @@ public record ProjectSnapshotData(
         String tags,
         List<TrailData> trails,
         List<ItemData> looseItems,
-        String thumbnailType,
-        String noteTheme
+        String thumbnailType
 ) {
     public static final int CURRENT_SCHEMA_VERSION = 6;
 

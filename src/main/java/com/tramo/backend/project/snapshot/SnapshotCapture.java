@@ -82,7 +82,6 @@ public class SnapshotCapture {
                                + coalesce(octet_length(description), 0) + coalesce(octet_length(visibility), 0)), 0) FROM trails)
                            + (SELECT coalesce(octet_length(title), 0)::bigint + coalesce(octet_length(description), 0)
                                + coalesce(octet_length(thumbnail_image_url), 0) + coalesce(octet_length(thumbnail_type), 0)
-                               + coalesce(octet_length(note_theme), 0)
                                FROM project WHERE id = :id)
                            + (SELECT coalesce(sum(octet_length(tag.name)::bigint), 0)
                                FROM project_tag pt JOIN tag ON tag.id = pt.tag_id WHERE pt.project_id = :id) AS raw_bytes,
@@ -93,7 +92,7 @@ public class SnapshotCapture {
                                + coalesce(octet_length(description), 0) + coalesce(octet_length(visibility), 0))), 0) FROM trails)
                            + (SELECT 512 + 6 * (coalesce(octet_length(title), 0)::bigint
                                + coalesce(octet_length(description), 0) + coalesce(octet_length(thumbnail_image_url), 0)
-                               + coalesce(octet_length(thumbnail_type), 0) + coalesce(octet_length(note_theme), 0)) FROM project WHERE id = :id)
+                               + coalesce(octet_length(thumbnail_type), 0)) FROM project WHERE id = :id)
                            + (SELECT coalesce(sum(16 + 6 * octet_length(tag.name)::bigint), 0)
                                FROM project_tag pt JOIN tag ON tag.id = pt.tag_id WHERE pt.project_id = :id) AS bytes
                     FROM occurrences o JOIN item i ON i.id = o.item_id LEFT JOIN item_content c ON c.id = i.content_id
@@ -102,7 +101,7 @@ public class SnapshotCapture {
                 AND b.bytes <= :bytes AND b.raw_bytes <= :storage
                 THEN (SELECT json_build_object(
                     'schemaVersion', :schema, 'projectId', p.id, 'title', p.title, 'description', p.description,
-                    'visibility', p.visibility, 'thumbnail', p.thumbnail_image_url, 'thumbnailType', p.thumbnail_type, 'noteTheme', p.note_theme,
+                    'visibility', p.visibility, 'thumbnail', p.thumbnail_image_url, 'thumbnailType', p.thumbnail_type,
                     'tags', (SELECT string_agg(tag.name, ',' ORDER BY tag.name) FROM project_tag pt
                              JOIN tag ON tag.id = pt.tag_id WHERE pt.project_id = p.id),
                     'trails', coalesce((SELECT json_agg(json_build_object(

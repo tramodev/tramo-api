@@ -124,7 +124,6 @@ public class ProjectForkService {
         Project fork = new Project();
         fork.setTitle(published.title());
         fork.setDescription(published.description());
-        fork.setNoteTheme(published.noteTheme());
         fork.setVisibility(ProjectVisibility.PRIVATE);
         fork.setOwner(requester);
         fork.setForkedFrom(source);

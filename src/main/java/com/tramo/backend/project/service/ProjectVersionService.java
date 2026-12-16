@@ -157,7 +157,7 @@ public class ProjectVersionService {
             for (String url : old) if (!urls.contains(url)) deletion.queue(url, project.getOwner().getId());
         }
         String oldThumbnail = project.getThumbnailImageUrl();
-        project.setTitle(data.title()); project.setDescription(data.description()); project.setGraphColors(data.graphColors()); project.setNoteTheme(data.noteTheme());
+        project.setTitle(data.title()); project.setDescription(data.description()); project.setGraphColors(data.graphColors());
         project.setThumbnailType(data.thumbnailType()); project.setThumbnailImageUrl(data.thumbnailImageUrl());
         tags.applyProjectTags(project, data.tags(), user.getId());
         if (oldThumbnail != null && !Objects.equals(oldThumbnail, data.thumbnailImageUrl())) deletion.queue(oldThumbnail, project.getOwner().getId());

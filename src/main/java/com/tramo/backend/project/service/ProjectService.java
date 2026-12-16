@@ -193,9 +193,9 @@ public class ProjectService {
         boolean changed = (request.getTitle() != null && !request.getTitle().isBlank() && !java.util.Objects.equals(request.getTitle(), project.getTitle()))
                 || (request.getDescription() != null && !java.util.Objects.equals(request.getDescription(), project.getDescription()))
                 || (request.getGraphColors() != null && !java.util.Objects.equals(request.getGraphColors(), project.getGraphColors()))
-                || (request.getNoteTheme() != null && !java.util.Objects.equals(request.getNoteTheme(), project.getNoteTheme()))
                 || (request.getVisibility() != null && request.getVisibility() != project.getVisibility())
                 || (request.getTags() != null && !new java.util.HashSet<>(responseMapper.normalizeTagNames(request.getTags())).equals(new java.util.HashSet<>(responseMapper.liveTagNames(project))));
+        if (request.getNoteTheme() != null) project.setNoteTheme(request.getNoteTheme());
         if (!changed && request.getVisibility() != ProjectVisibility.PUBLISHED) return responseMapper.toResponse(project, responseMapper.liveTagNames(project));
         if (changed) history.beforeChange(project);
         ProjectVisibility previousVisibility = project.getVisibility();
@@ -210,10 +210,6 @@ public class ProjectService {
         }
         if (request.getGraphColors() != null) {
             project.setGraphColors(request.getGraphColors());
-            touchesModifiedDate = true;
-        }
-        if (request.getNoteTheme() != null) {
-            project.setNoteTheme(request.getNoteTheme());
             touchesModifiedDate = true;
         }
         boolean firstPublish = false;

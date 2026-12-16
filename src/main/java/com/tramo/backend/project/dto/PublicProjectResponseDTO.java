@@ -16,7 +16,6 @@ public class PublicProjectResponseDTO {
     private String id;
     private String title;
     private String description;
-    private String noteTheme;
     private String ownerUsername;
     private Date modifiedDate;
     private String thumbnailImageUrl;

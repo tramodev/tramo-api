@@ -64,22 +64,15 @@ class PublicSnapshotSourcingTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void publicProjectPageShowsNoteThemeFromLastPublish() throws Exception {
+    void publicProjectPageNeverExposesNoteTheme() throws Exception {
         User owner = createUser("snapsrctheme");
         Project project = createProject(owner, "Themed", "private", "Description", "tag");
         setNoteTheme(owner, project, "{\"preset\":\"paper\"}");
         setVisibility(owner, project, "published");
 
-        setNoteTheme(owner, project, "{\"preset\":\"nord\"}");
         mockMvc.perform(get("/api/public/project/" + pid(project)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.noteTheme").value("{\"preset\":\"paper\"}"));
-
-        mockMvc.perform(post("/api/project/" + pid(project) + "/publish").header("Authorization", bearer(owner)))
-                .andExpect(status().isOk());
-        mockMvc.perform(get("/api/public/project/" + pid(project)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.noteTheme").value("{\"preset\":\"nord\"}"));
+                .andExpect(jsonPath("$.noteTheme").doesNotExist());
     }
 
     @Test
