@@ -69,6 +69,8 @@ public class User implements UserDetails {
     private Boolean allowForks;
     private String commentsPolicy;
     private Boolean editorTourSeen;
+    @Column(columnDefinition = "TEXT")
+    private String noteTheme;
     private Boolean notificationsEnabled;
     private String mutedNotificationTypes;
 

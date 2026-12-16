@@ -227,30 +227,6 @@ class ProjectCrudTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void noteThemeSurvivesReloadAndRejectsOversizedValues() throws Exception {
-        User owner = createUser("notethemeowner");
-        Project project = createProject(owner, "Note theme", "private");
-        String theme = "{\"preset\":\"paper\",\"size\":17}";
-
-        mockMvc.perform(put("/api/project/" + pid(project))
-                        .header("Authorization", bearer(owner))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(new tools.jackson.databind.ObjectMapper().writeValueAsString(java.util.Map.of("noteTheme", theme))))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.noteTheme").value(theme));
-
-        mockMvc.perform(put("/api/project/" + pid(project))
-                        .header("Authorization", bearer(owner))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(new tools.jackson.databind.ObjectMapper().writeValueAsString(java.util.Map.of("noteTheme", "x".repeat(2049)))))
-                .andExpect(status().isBadRequest());
-
-        mockMvc.perform(get("/api/project/" + pid(project)).header("Authorization", bearer(owner)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.noteTheme").value(theme));
-    }
-
-    @Test
     void updateIgnoresBlankTitle() throws Exception {
         User owner = createUser("editor2");
         Project project = createProject(owner, "Keep me", "private");

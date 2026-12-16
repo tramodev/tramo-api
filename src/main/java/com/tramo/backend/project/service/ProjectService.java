@@ -135,7 +135,6 @@ public class ProjectService {
         project.setTitle(request.getTitle());
         project.setDescription(request.getDescription());
         project.setGraphColors(request.getGraphColors());
-        project.setNoteTheme(request.getNoteTheme());
         project.setVisibility(request.getVisibility());
         project.setOwner(owner);
         project.setCreationDate(new Date());
@@ -195,7 +194,6 @@ public class ProjectService {
                 || (request.getGraphColors() != null && !java.util.Objects.equals(request.getGraphColors(), project.getGraphColors()))
                 || (request.getVisibility() != null && request.getVisibility() != project.getVisibility())
                 || (request.getTags() != null && !new java.util.HashSet<>(responseMapper.normalizeTagNames(request.getTags())).equals(new java.util.HashSet<>(responseMapper.liveTagNames(project))));
-        if (request.getNoteTheme() != null) project.setNoteTheme(request.getNoteTheme());
         if (!changed && request.getVisibility() != ProjectVisibility.PUBLISHED) return responseMapper.toResponse(project, responseMapper.liveTagNames(project));
         if (changed) history.beforeChange(project);
         ProjectVisibility previousVisibility = project.getVisibility();

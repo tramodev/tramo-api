@@ -20,7 +20,6 @@ public class ProjectResponseDTO {
     private String title;
     private String description;
     private String graphColors;
-    private String noteTheme;
     private ProjectVisibility visibility;
     private String thumbnailImageUrl;
     private GraphPreviewDTO thumbnailGraph;

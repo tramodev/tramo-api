@@ -38,8 +38,6 @@ public class Project {
     private String description;
     @Column(columnDefinition = "TEXT")
     private String graphColors;
-    @Column(columnDefinition = "TEXT")
-    private String noteTheme;
     private ProjectVisibility visibility;
     @Column(columnDefinition = "TEXT")
     private String thumbnailImageUrl;

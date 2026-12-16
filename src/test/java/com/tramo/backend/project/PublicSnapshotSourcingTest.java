@@ -54,27 +54,6 @@ class PublicSnapshotSourcingTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.title").value("Original Title"));
     }
 
-    private void setNoteTheme(User owner, Project project, String theme) throws Exception {
-        mockMvc.perform(put("/api/project/" + pid(project))
-                        .header("Authorization", bearer(owner))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(new tools.jackson.databind.ObjectMapper().writeValueAsString(java.util.Map.of("noteTheme", theme))))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.noteTheme").value(theme));
-    }
-
-    @Test
-    void publicProjectPageNeverExposesNoteTheme() throws Exception {
-        User owner = createUser("snapsrctheme");
-        Project project = createProject(owner, "Themed", "private", "Description", "tag");
-        setNoteTheme(owner, project, "{\"preset\":\"paper\"}");
-        setVisibility(owner, project, "published");
-
-        mockMvc.perform(get("/api/public/project/" + pid(project)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.noteTheme").doesNotExist());
-    }
-
     @Test
     void exploreFeedShowsFrozenContentAfterLiveEdit() throws Exception {
         User owner = createUser("snapsrcowner2");

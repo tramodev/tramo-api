@@ -132,7 +132,7 @@ public class ProjectEditorService {
         }
 
         return new EditorBootstrapDTO(projectIdCodec.encode(projectId), project.getTitle(),
-                project.getDescription(), project.getGraphColors(), project.getNoteTheme(), project.getVisibility(),
+                project.getDescription(), project.getGraphColors(), requester.getNoteTheme(), project.getVisibility(),
                 responseMapper.resolveTagNames(project), structure.trailDtos(), structure.itemDtos(),
                 selectedItemId, selectedTrailId, contents, requester.getUsername(), requester.getImageUrl(), project.getRestoreEpoch(),
                 project.getStructureVersion(), project.isHistoryUnavailable(),

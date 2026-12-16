@@ -3,6 +3,7 @@
 package com.tramo.backend.user.dto;
 
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -32,4 +33,7 @@ public class UpdatePreferencesRequestDTO {
     private Boolean notificationsEnabled;
 
     private List<String> mutedNotificationTypes;
+
+    @Size(max = 2048)
+    private String noteTheme;
 }
