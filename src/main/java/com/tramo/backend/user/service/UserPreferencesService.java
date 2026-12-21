@@ -59,6 +59,9 @@ public class UserPreferencesService {
         if (request.getMutedNotificationTypes() != null) {
             user.setMutedNotificationTypes(encodeMutedTypes(request.getMutedNotificationTypes()));
         }
+        if (request.getNoteTheme() != null) {
+            user.setNoteTheme(request.getNoteTheme());
+        }
         userRepository.save(user);
         return toDto(user);
     }
@@ -102,7 +105,8 @@ public class UserPreferencesService {
                 user.getCommentsPolicy() != null ? user.getCommentsPolicy() : "everyone",
                 Boolean.TRUE.equals(user.getEditorTourSeen()),
                 !Boolean.FALSE.equals(user.getNotificationsEnabled()),
-                decodeMutedTypes(user.getMutedNotificationTypes())
+                decodeMutedTypes(user.getMutedNotificationTypes()),
+                user.getNoteTheme()
         );
     }
 }

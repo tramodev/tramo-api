@@ -19,4 +19,5 @@ public class UserPreferencesDTO {
     private boolean editorTourSeen;
     private boolean notificationsEnabled;
     private List<String> mutedNotificationTypes;
+    private String noteTheme;
 }

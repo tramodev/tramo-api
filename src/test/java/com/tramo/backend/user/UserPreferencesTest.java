@@ -28,6 +28,29 @@ class UserPreferencesTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void noteThemePersistsAndRejectsOversizedValues() throws Exception {
+        var user = createUser("prefstheme");
+        String theme = "{\"preset\":\"paper\",\"size\":17}";
+
+        mockMvc.perform(put("/user/preferences")
+                        .header("Authorization", bearer(user))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(new tools.jackson.databind.ObjectMapper().writeValueAsString(java.util.Map.of("noteTheme", theme))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.noteTheme").value(theme));
+
+        mockMvc.perform(put("/user/preferences")
+                        .header("Authorization", bearer(user))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(new tools.jackson.databind.ObjectMapper().writeValueAsString(java.util.Map.of("noteTheme", "x".repeat(2049)))))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(get("/user/preferences").header("Authorization", bearer(user)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.noteTheme").value(theme));
+    }
+
+    @Test
     void editorTourSeenPersists() throws Exception {
         var user = createUser("prefstour");
 
