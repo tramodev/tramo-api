@@ -165,25 +165,25 @@ public class ItemService {
                 .toList();
     }
 
-    public Map<String, MapItemPreviewDTO> getMapPreviews(Long projectId, User requester) {
+    public Map<String, MapItemPreviewDTO> getMapPreviews(Long projectId, boolean withText, User requester) {
         accessGuard.getProject(projectId, requester, ProjectRole.VIEWER);
         List<Item> items = itemRepository.findForExport(projectId);
         Set<Long> itemIds = items.stream().map(Item::getId).collect(Collectors.toSet());
         Map<String, MapItemPreviewDTO> previews = new LinkedHashMap<>();
         for (Item item : items) {
             String content = item.getContent() == null ? null : item.getContent().getContent();
-            previews.put(String.valueOf(item.getId()), mapPreview(content, itemIds));
+            previews.put(String.valueOf(item.getId()), mapPreview(content, itemIds, withText));
         }
         return previews;
     }
 
-    private MapItemPreviewDTO mapPreview(String content, Set<Long> itemIds) {
-        if (content == null || content.isBlank()) return new MapItemPreviewDTO("", List.of());
+    private MapItemPreviewDTO mapPreview(String content, Set<Long> itemIds, boolean withText) {
+        if (content == null || content.isBlank()) return new MapItemPreviewDTO(withText ? "" : null, List.of());
         try {
             JsonNode root = objectMapper.readTree(content).path("root");
             StringBuilder preview = new StringBuilder();
             JsonNode blocks = root.path("children");
-            if (blocks.isArray()) {
+            if (withText && blocks.isArray()) {
                 for (JsonNode block : blocks) {
                     StringBuilder text = new StringBuilder();
                     appendPlainText(block, text);
@@ -200,9 +200,9 @@ public class ItemService {
             }
             Set<String> linkedIds = new LinkedHashSet<>();
             collectMapLinks(root, itemIds, linkedIds);
-            return new MapItemPreviewDTO(preview.toString(), List.copyOf(linkedIds));
+            return new MapItemPreviewDTO(withText ? preview.toString() : null, List.copyOf(linkedIds));
         } catch (Exception ignored) {
-            return new MapItemPreviewDTO("", List.of());
+            return new MapItemPreviewDTO(withText ? "" : null, List.of());
         }
     }
 
