@@ -53,8 +53,9 @@ public class ItemController {
 
     @GetMapping("/project/{projectId}/map-preview")
     public ResponseEntity<Map<String, MapItemPreviewDTO>> getMapPreviews(@PathVariable String projectId,
+                                                                          @RequestParam(defaultValue = "true") boolean text,
                                                                           @AuthenticationPrincipal User user) {
-        return ResponseEntity.ok(itemService.getMapPreviews(projectIdCodec.decode(projectId), user));
+        return ResponseEntity.ok(itemService.getMapPreviews(projectIdCodec.decode(projectId), text, user));
     }
 
     @GetMapping("/project/{projectId}/text-stats")

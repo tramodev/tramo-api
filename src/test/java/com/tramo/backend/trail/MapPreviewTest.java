@@ -42,6 +42,14 @@ class MapPreviewTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$['" + target + "'].text").value(""))
                 .andExpect(jsonPath("$['" + loose + "'].linkedItemIds").isEmpty());
 
+        mockMvc.perform(get("/api/project/" + pid(project) + "/map-preview?text=false")
+                        .header("Authorization", bearer(owner)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$['" + source + "'].text").doesNotExist())
+                .andExpect(jsonPath("$['" + source + "'].linkedItemIds[0]").value(String.valueOf(target)))
+                .andExpect(jsonPath("$['" + target + "'].text").doesNotExist())
+                .andExpect(jsonPath("$['" + loose + "'].linkedItemIds").isEmpty());
+
         mockMvc.perform(get("/api/project/" + pid(project) + "/map-preview")
                         .header("Authorization", bearer(stranger)))
                 .andExpect(status().isNotFound());
